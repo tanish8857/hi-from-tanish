@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>a question for you 🌸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush: #fff2f6;
+    --pink-soft: #ffd6e6;
+    --pink-mid: #ff8fb3;
+    --rose: #e84577;
+    --plum: #7a2e4a;
+    --gold: #ffcf6b;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin: 0;
+    height: 100%;
+    overflow-x: hidden;
+    background: radial-gradient(circle at 20% 10%, var(--blush), var(--pink-soft) 55%, #ffc2da 100%);
+    font-family: 'Quicksand', sans-serif;
+    color: var(--plum);
+  }
+
+  #hearts-bg{
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .bg-heart{
+    position: absolute;
+    bottom: -10%;
+    font-size: 22px;
+    opacity: 0.35;
+    animation: floatUp linear infinite;
+    color: var(--pink-mid);
+  }
+
+  @keyframes floatUp{
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.4; }
+    100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
+  }
+
+  .stage{
+    position: relative;
+    z-index: 1;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .card{
+    width: 100%;
+    max-width: 480px;
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.8);
+    border-radius: 28px;
+    padding: 40px 32px 34px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(232, 69, 119, 0.25);
+    position: relative;
+  }
+
+  .eyebrow{
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--rose);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  h1{
+    font-family: 'Caveat', cursive;
+    font-size: 42px;
+    line-height: 1.1;
+    margin: 0 0 8px;
+    color: var(--plum);
+  }
+
+  .sub{
+    font-size: 15px;
+    color: #a15070;
+    margin: 0 0 20px;
+  }
+
+  .level-track{
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .level-dot{
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--pink-soft);
+    transition: all 0.3s ease;
+  }
+  .level-dot.active{ background: var(--rose); transform: scale(1.3); }
+  .level-dot.done{ background: var(--gold); }
+
+  .screen{ display: none; }
+  .screen.active{ display: block; }
+
+  /* --- Level 1: pop hearts --- */
+  .game-box{
+    position: relative;
+    height: 210px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #fff, #ffe3ee);
+    border: 2px dashed var(--pink-mid);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .pop-heart{
+    position: absolute;
+    font-size: 30px;
+    cursor: pointer;
+    user-select: none;
+    background: none;
+    border: none;
+    transition: transform 0.15s ease;
+    filter: drop-shadow(0 2px 4px rgba(232,69,119,0.3));
+    animation: bob 2.2s ease-in-out infinite;
+  }
+  .pop-heart:hover{ transform: scale(1.15); }
+
+  .pop{
+    animation: popOut 0.35s ease forwards !important;
+    pointer-events: none;
+  }
+  @keyframes popOut{
+    to { transform: scale(1.8); opacity: 0; }
+  }
+  @keyframes bob{
+    0%, 100% { margin-top: 0px; }
+    50% { margin-top: -8px; }
+  }
+
+  /* --- Level 2: quiz --- */
+  .quiz-options{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .quiz-btn{
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 2px solid var(--pink-mid);
+    background: white;
+    color: var(--plum);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quiz-btn:hover{
+    background: var(--rose);
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  .progress-wrap{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+  .progress-track{
+    width: 180px;
+    height: 10px;
+    background: #ffd6e6;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-fill{
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--rose), var(--gold));
+    border-radius: 10px;
+    transition: width 0.3s ease;
+  }
+  .game-hint{
+    font-size: 13px;
+    color: #a15070;
+    margin-top: 4px;
+  }
+
+  /* --- Question screen --- */
+  .question-text{
+    font-family: 'Caveat', cursive;
+    font-size: 36px;
+    color: var(--plum);
+    margin: 6px 0 26px;
+    line-height: 1.15;
+  }
+
+  .btn-row{
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    min-height: 70px;
+  }
+
+  .btn{
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 30px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, font-size 0.2s ease, padding 0.2s ease;
+  }
+
+  .btn-yes{
+    background: linear-gradient(135deg, var(--rose), #ff6f9c);
+    color: white;
+    box-shadow: 0 10px 24px rgba(232,69,119,0.4);
+  }
+  .btn-yes:hover{ transform: translateY(-2px) scale(1.04); }
+
+  .btn-no{
+    background: white;
+    color: var(--rose);
+    border: 2px solid var(--pink-mid);
+    position: relative;
+    z-index: 2;
+  }
+
+  #question-screen.fixed-no .btn-no{
+    position: fixed;
+    z-index: 50;
+  }
+
+  /* --- Success screen --- */
+  .success-emoji{
+    font-size: 54px;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .success-title{
+    font-family: 'Caveat', cursive;
+    font-size: 38px;
+    margin: 0 0 6px;
+  }
+  .success-sub{
+    font-size: 15px;
+    color: #a15070;
+    margin-bottom: 22px;
+  }
+
+  .whatsapp-btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: white;
+    background: linear-gradient(135deg, #25D366, #1fb959);
+    padding: 14px 26px;
+    border-radius: 999px;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(37, 211, 102, 0.4);
+    transition: transform 0.2s ease;
+  }
+  .whatsapp-btn:hover{ transform: translateY(-2px) scale(1.03); }
+
+  footer.note{
+    margin-top: 18px;
+    font-size: 12px;
+    color: #c98aa4;
+  }
+
+  @media (max-width: 400px){
+    h1{ font-size: 34px; }
+    .question-text{ font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="hearts-bg"></div>
+
+<div class="stage">
+  <div class="card">
+
+    <div class="level-track" id="levelTrack">
+      <div class="level-dot" data-level="1"></div>
+      <div class="level-dot" data-level="2"></div>
+      <div class="level-dot" data-level="3"></div>
+    </div>
+
+    <!-- LEVEL 1: pop hearts -->
+    <div class="screen" id="level1">
+      <div class="eyebrow">level one</div>
+      <h1>catch some hearts 💗</h1>
+      <p class="sub">pop 6 hearts before they float away</p>
+      <div class="game-box" id="gameBox"></div>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="popFill"></div></div>
+        <span id="popLabel" style="font-size:13px; font-weight:600;">0 / 6</span>
+      </div>
+      <p class="game-hint">tap the little hearts as they float by ✨</p>
+    </div>
+
+    <!-- LEVEL 2: quiz -->
+    <div class="screen" id="level3">
+      <div class="eyebrow">level two</div>
+      <h1>quick one-question quiz</h1>
+      <p class="sub">how much do you like me? (be honest-ish)</p>
+      <div class="quiz-options">
+        <button class="quiz-btn" data-q3>A little 🙂</button>
+        <button class="quiz-btn" data-q3>Quite a bit 😊</button>
+        <button class="quiz-btn" data-q3>A lot 🥰</button>
+        <button class="quiz-btn" data-q3>Ask me in person 👀</button>
+      </div>
+    </div>
+
+    <!-- LEVEL 3: the question -->
+    <div class="screen" id="question-screen">
+      <div class="eyebrow">okay, here goes</div>
+      <div class="question-text">Will you go on<br>a date with me? 🥹</div>
+      <div class="btn-row" id="btnRow">
+        <button class="btn btn-yes" id="yesBtn">Yes! 💕</button>
+        <button class="btn btn-no" id="noBtn">No</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="screen" id="success-screen">
+      <span class="success-emoji">🎉💗</span>
+      <div class="success-title">yay!! it's a date</div>
+      <p class="success-sub">tap below to tell me yourself 👇</p>
+      <a class="whatsapp-btn" id="waBtn" href="#" target="_blank" rel="noopener">
+        <span>💬</span> Text me on WhatsApp
+      </a>
+    </div>
+
+    <footer class="note">made with a lot of nerves and a little bit of code</footer>
+  </div>
+</div>
+
+<script>
+  // ---------- config ----------
+  const WHATSAPP_NUMBER = "918857990622"; // no + or spaces
+  const WHATSAPP_MESSAGE = "I was waiting for this Tanish , Finally";
+
+  document.getElementById('waBtn').href =
+    "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(WHATSAPP_MESSAGE);
+
+  // ---------- floating background hearts ----------
+  const bg = document.getElementById('hearts-bg');
+  const bgHeartChars = ['💗','💕','💖','🌸'];
+  for(let i=0;i<18;i++){
+    const h = document.createElement('div');
+    h.className = 'bg-heart';
+    h.textContent = bgHeartChars[Math.floor(Math.random()*bgHeartChars.length)];
+    h.style.left = Math.random()*100 + 'vw';
+    h.style.fontSize = (14 + Math.random()*20) + 'px';
+    h.style.animationDuration = (10 + Math.random()*10) + 's';
+    h.style.animationDelay = (Math.random()*10) + 's';
+    bg.appendChild(h);
+  }
+
+  // ---------- screen / level manager ----------
+  const screens = ['level1','level3','question-screen','success-screen'];
+  const dots = document.querySelectorAll('.level-dot');
+
+  function goTo(screenId, levelIndex){
+    screens.forEach(id => document.getElementById(id).classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    if(levelIndex !== undefined){
+      dots.forEach((d, i) => {
+        d.classList.toggle('done', i < levelIndex);
+        d.classList.toggle('active', i === levelIndex);
+      });
+    } else {
+      dots.forEach(d => d.classList.add('done'));
+      dots.forEach(d => d.classList.remove('active'));
+    }
+  }
+
+  goTo('level1', 0);
+
+  // ---------- LEVEL 1: pop the hearts ----------
+  const gameBox = document.getElementById('gameBox');
+  const popFill = document.getElementById('popFill');
+  const popLabel = document.getElementById('popLabel');
+  let popped = 0;
+  const popTarget = 6;
+  let popTimer;
+
+  function spawnHeart(){
+    if(popped >= popTarget) return;
+    const btn = document.createElement('button');
+    btn.className = 'pop-heart';
+    btn.textContent = ['💗','💕','💖','💓','💘'][Math.floor(Math.random()*5)];
+    const boxW = gameBox.clientWidth - 40;
+    const boxH = gameBox.clientHeight - 40;
+    btn.style.left = Math.random()*boxW + 'px';
+    btn.style.top = Math.random()*boxH + 'px';
+    btn.style.animationDelay = (Math.random()*1) + 's';
+
+    btn.addEventListener('click', () => {
+      if(btn.classList.contains('pop')) return;
+      btn.classList.add('pop');
+      popped++;
+      popFill.style.width = (popped/popTarget*100) + '%';
+      popLabel.textContent = popped + ' / ' + popTarget;
+      setTimeout(() => btn.remove(), 300);
+
+      if(popped >= popTarget){
+        clearInterval(popTimer);
+        setTimeout(() => { goTo('level3', 1); }, 500);
+      }
+    });
+
+    gameBox.appendChild(btn);
+
+    setTimeout(() => {
+      if(btn.isConnected && !btn.classList.contains('pop')){
+        btn.remove();
+      }
+    }, 3200);
+  }
+
+  popTimer = setInterval(spawnHeart, 550);
+  spawnHeart();
+
+  // ---------- LEVEL 2 (quiz) ----------
+  document.querySelectorAll('[data-q3]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      goTo('question-screen', 2);
+    });
+  });
+
+  // ---------- LEVEL 3: the question + dodging No ----------
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const questionScreen = document.getElementById('question-screen');
+  let dodges = 0;
+  let noFixed = false;
+
+  function moveNoButton(){
+    dodges++;
+
+    const yesScale = Math.min(1 + dodges*0.08, 1.9);
+    yesBtn.style.fontSize = (17 * yesScale) + 'px';
+    yesBtn.style.padding = (14*Math.min(1+dodges*0.05,1.4)) + 'px ' + (30*yesScale) + 'px';
+
+    const noScale = Math.max(1 - dodges*0.05, 0.6);
+    noBtn.style.fontSize = (17 * noScale) + 'px';
+    noBtn.style.padding = (14*noScale) + 'px ' + (24*noScale) + 'px';
+
+    if(!noFixed){
+      questionScreen.classList.add('fixed-no');
+      noFixed = true;
+    }
+
+    const btnW = noBtn.offsetWidth;
+    const btnH = noBtn.offsetHeight;
+    const margin = 20;
+    const maxX = window.innerWidth - btnW - margin;
+    const maxY = window.innerHeight - btnH - margin;
+    const newX = margin + Math.random()*(maxX - margin);
+    const newY = margin + Math.random()*(maxY - margin);
+
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+
+    const teases = ["nope 🙈","try again","can't catch me","not today","hmm... no","almost!","keep trying 💗"];
+    noBtn.textContent = teases[Math.floor(Math.random()*teases.length)];
+  }
+
+  noBtn.addEventListener('mouseenter', moveNoButton);
+  noBtn.addEventListener('click', (e) => { e.preventDefault(); moveNoButton(); });
+  noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveNoButton(); }, {passive:false});
+
+  yesBtn.addEventListener('click', () => {
+    goTo('success-screen');
+    burstConfetti();
+  });
+
+  function burstConfetti(){
+    const emojis = ['💗','💕','💖','🌸','✨'];
+    for(let i=0;i<28;i++){
+      const c = document.createElement('div');
+      c.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      c.style.position = 'fixed';
+      c.style.left = (45 + Math.random()*10) + 'vw';
+      c.style.top = '45vh';
+      c.style.fontSize = (16 + Math.random()*18) + 'px';
+      c.style.zIndex = 999;
+      c.style.pointerEvents = 'none';
+      c.style.transition = 'transform 1.1s cubic-bezier(.2,.7,.3,1), opacity 1.1s ease';
+      document.body.appendChild(c);
+      requestAnimationFrame(() => {
+        const dx = (Math.random()-0.5)*500;
+        const dy = -(200 + Math.random()*300);
+        c.style.transform = `translate(${dx}px, ${dy}px) rotate(${(Math.random()-0.5)*360}deg)`;
+        c.style.opacity = '0';
+      });
+      setTimeout(() => c.remove(), 1200);
+    }
+  }
+</script>
+</body>
+</html>
